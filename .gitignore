@@ -1,0 +1,21 @@
+# Virtual environments
+.venv/
+.venv-1/
+venv/
+env/
+
+# VS Code settings
+.vscode/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Large datasets & generated artifacts (optional: remove if you want them tracked)
+PhiUSIIL_Phishing_URL_Dataset.csv
+cleaned_phishing_dataset.csv
+train_test_data.joblib
+
+# OS files
+.DS_Store
+Thumbs.db

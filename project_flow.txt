@@ -1,0 +1,24 @@
+ML Pipeline Overview
+Data Collection & Inspection (01_eda_and_cleaning.py)
+Loaded PhiUSIIL_Phishing_URL_Dataset.csv (235,795 rows) and inspected column data types, missing values, duplicate rows, and target (label) distribution.
+Data Cleaning (02_clean_data.py)
+Checked for duplicate rows and missing values.
+Dropped raw text/identifier columns (FILENAME, URL, Domain, TLD, Title) to prevent data leakage and prepare purely numeric features.
+Saved output to cleaned_phishing_dataset.csv.
+Exploratory Data Analysis (03_eda.py)
+Generated class_distribution.png (0 = Phishing, 1 = Legitimate) and correlation_heatmap.png for the top 15 features correlated with label (including URLTitleMatchScore, SpacialCharRatioInURL, HasHiddenFields, HasFavicon, URLCharProb, CharContinuationRate, and HasTitle).
+Preprocessing & Split (04_preprocess_and_split.py)
+Performed a stratified 80/20 train-test split (random_state=42).
+Fitted StandardScaler exclusively on the training set to avoid data leakage.
+Saved processed splits to train_test_data.joblib and the scaler to scaler.joblib.
+Model Training & Evaluation (05_train_and_evaluate.py)
+Trained and evaluated three classifiers on the test set:
+Model	Accuracy	Precision	Recall	F1-Score	ROC-AUC
+Random Forest	1.0000	1.0000	1.0	1.0000	1.0
+XGBoost	1.0000	1.0000	1.0	1.0000	1.0
+Logistic Regression	0.9999	0.9998	1.0	0.9999	1.0
+Note: High separability in this benchmark dataset (driven by features such as URLSimilarityIndex) typically yields near-perfect validation metrics.
+Saved the best model (Random Forest) to best_phishing_model.joblib.
+Deployment (flask_app.py + templates/index.html)
+Flask backend serving /api/sample/<idx> and /api/predict/<idx> endpoints.
+Responsive dashboard featuring a sample slider, random sample picker, extracted URL feature cards, and an animated confidence bar.

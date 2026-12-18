@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhishGuard AI — Phishing URL Detector</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0f1a;
+      --card: rgba(20, 27, 45, 0.78);
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.35);
+      --safe: #10b981;
+      --safe-bg: rgba(16, 185, 129, 0.12);
+      --danger: #f43f5e;
+      --danger-bg: rgba(244, 63, 94, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.18), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.12), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 780px;
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 2.2rem;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.8rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.85rem; }
+
+    .logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      display: grid;
+      place-items: center;
+      font-size: 1.4rem;
+      box-shadow: 0 8px 20px var(--accent-glow);
+    }
+
+    h1 { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.15);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.3);
+    }
+
+    .controls {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.2rem 1.4rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .control-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      font-size: 0.9rem;
+    }
+
+    .sample-pill {
+      font-weight: 600;
+      color: #c7d2fe;
+      background: rgba(99, 102, 241, 0.2);
+      padding: 0.2rem 0.65rem;
+      border-radius: 8px;
+    }
+
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    .btn-row { display: flex; gap: 0.75rem; margin-top: 1rem; }
+
+    button {
+      flex: 1;
+      padding: 0.8rem 1.2rem;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: white;
+      box-shadow: 0 8px 24px var(--accent-glow);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+      flex: 0.55;
+    }
+
+    .result-box {
+      display: none;
+      border-radius: 16px;
+      padding: 1.3rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .result-box.safe {
+      display: block;
+      background: var(--safe-bg);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .result-box.danger {
+      display: block;
+      background: var(--danger-bg);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+    }
+
+    .result-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.7rem; }
+    .result-title { font-size: 1.2rem; font-weight: 700; }
+    .result-box.safe .result-title { color: #34d399; }
+    .result-box.danger .result-title { color: #fb7185; }
+
+    .bar-track {
+      height: 8px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0.5rem 0 0.65rem;
+    }
+
+    .bar-fill { height: 100%; border-radius: 999px; width: 0%; transition: width 0.5s ease; }
+    .result-box.safe .bar-fill { background: linear-gradient(90deg, #10b981, #34d399); }
+    .result-box.danger .bar-fill { background: linear-gradient(90deg, #f43f5e, #fb7185); }
+
+    .result-meta { font-size: 0.85rem; color: var(--muted); }
+
+    .section-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 0.7rem;
+    }
+
+    .feature-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.75rem 0.9rem;
+    }
+
+    .feature-name { font-size: 0.72rem; color: var(--muted); margin-bottom: 0.25rem; }
+    .feature-value { font-size: 1.05rem; font-weight: 600; color: #e2e8f0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">🛡️</div>
+        <div>
+          <h1>PhishGuard AI</h1>
+          <div class="subtitle">Real-time phishing URL classification dashboard</div>
+        </div>
+      </div>
+      <div class="badge">Model: {{ model_name }}</div>
+    </header>
+
+    <div class="controls">
+      <div class="control-top">
+        <span>Select a test sample from the dataset</span>
+        <span class="sample-pill">Sample #<span id="idxLabel">0</span></span>
+      </div>
+      <input type="range" id="sampleSlider" min="0" max="{{ total_samples - 1 }}" value="0" />
+      <div class="btn-row">
+        <button class="btn-secondary" id="randomBtn">🎲 Random</button>
+        <button class="btn-primary" id="predictBtn">Analyze URL Sample</button>
+      </div>
+    </div>
+
+    <div class="result-box" id="resultBox">
+      <div class="result-header">
+        <div class="result-title" id="resultTitle">—</div>
+        <div style="font-weight: 700;" id="confidenceText">0%</div>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="confidenceBar"></div></div>
+      <div class="result-meta" id="resultMeta">—</div>
+    </div>
+
+    <div class="section-label">Extracted URL Features</div>
+    <div class="grid" id="featuresGrid"></div>
+  </div>
+
+  <script>
+    const slider = document.getElementById("sampleSlider");
+    const idxLabel = document.getElementById("idxLabel");
+    const featuresGrid = document.getElementById("featuresGrid");
+    const resultBox = document.getElementById("resultBox");
+    const resultTitle = document.getElementById("resultTitle");
+    const confidenceText = document.getElementById("confidenceText");
+    const confidenceBar = document.getElementById("confidenceBar");
+    const resultMeta = document.getElementById("resultMeta");
+
+    async function loadSample(idx) {
+      idxLabel.textContent = idx;
+      resultBox.className = "result-box";
+      const res = await fetch(`/api/sample/${idx}`);
+      const data = await res.json();
+      featuresGrid.innerHTML = Object.entries(data.features)
+        .map(([k, v]) => `<div class="feature-card"><div class="feature-name">${k}</div><div class="feature-value">${v}</div></div>`)
+        .join("");
+    }
+
+    async function runPrediction() {
+      const idx = slider.value;
+      const res = await fetch(`/api/predict/${idx}`, { method: "POST" });
+      const data = await res.json();
+      const isSafe = data.prediction === 1;
+      resultBox.className = `result-box ${isSafe ? "safe" : "danger"}`;
+      resultTitle.textContent = isSafe ? "✅ Legitimate Website" : "🚨 Phishing Threat Detected";
+      confidenceText.textContent = `${data.confidence}% confidence`;
+      resultMeta.textContent = `Actual dataset label: ${data.actual_text} ${data.is_match ? "— Correct prediction" : "— Mismatch"}`;
+      confidenceBar.style.width = "0%";
+      requestAnimationFrame(() => { confidenceBar.style.width = `${data.confidence}%`; });
+    }
+
+    slider.addEventListener("input", () => loadSample(slider.value));
+    document.getElementById("randomBtn").addEventListener("click", () => {
+      const totalSamples = Number(slider.max) + 1;
+      const rand = Math.floor(Math.random() * totalSamples);
+      slider.value = rand;
+      loadSample(rand);
+    });
+    document.getElementById("predictBtn").addEventListener("click", runPrediction);
+    loadSample(0);
+  </script>
+</body>
+</html>
